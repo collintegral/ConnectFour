@@ -1,0 +1,74 @@
+@using MudBlazor
+@using MudBlazor.Utilities
+
+<div>
+    <MudPaper Class="d-flex">
+        <div class="pa-2">
+        <MudText Typo="Typo.h6" Class="mx-1">Players</MudText>
+        <MudList T="string" SelectedValueChanged="ChangeSelectedColor">
+            <MudListItem Text="1">
+                <div class="mud-width-full rounded py-4" style="@($"background-color:{_player1Color};")"></div>
+            </MudListItem>
+            <MudListItem Text="2">
+                <div class="mud-width-full rounded py-4" style="@($"background-color:{_player2Color};")"></div>
+            </MudListItem>
+        </MudList>
+        </div>
+            <MudColorPicker ShowToolbar="ShowToolbar" ShowAlpha="ShowAlpha" ShowColorField="ShowColorField" ShowPreview="ShowPreview" ShowSliders="ShowSliders" ShowInputs="ShowInputs" ShowModeSwitch="ShowModeSwitch" 
+                    ColorPickerMode="ColorPickerMode.RGB" PickerVariant="PickerVariant.Static" Value="_pickerColor" ValueChanged=UpdateSelectedColor />
+    </MudPaper>
+</div>
+
+@code {
+    public bool ShowToolbar { get; set; } = false;
+    public bool ShowAlpha { get; set; } = false;
+    public bool ShowColorField { get; set; } = true;
+    public bool ShowPreview { get; set; } = true;
+    public bool ShowSliders { get; set; } = true;
+    public bool ShowInputs { get; set; } = false;
+    public bool ShowModeSwitch { get; set; } = false;
+    public MudColor _pickerColor {get; set;} = "#224AE2";
+    public MudColor _player1Color {get; set;} = "#224AE2";
+    public MudColor _player2Color {get; set;} = "#22AA02";
+
+    [Parameter]
+    public EventCallback<MudColor> OnColorChange { get; set; }
+    
+    [Parameter]
+    public EventCallback<bool> OnPlayerChange { get; set; }
+
+    bool _isFirstColor = true;
+
+    async public Task ChangeSelectedColor(string item)
+    {
+        if (item == "1")
+        {
+            _isFirstColor = true;
+            _pickerColor = _player1Color;
+        }
+        else if (item == "2")
+        {
+            _isFirstColor = false;
+            _pickerColor = _player2Color;
+        }
+
+        await OnPlayerChange.InvokeAsync(_isFirstColor);
+        await UpdateSelectedColor(_pickerColor);
+    }
+
+    async public Task UpdateSelectedColor(MudColor mudColor)
+    {
+        _pickerColor = mudColor;
+
+        if (_isFirstColor)
+        {
+            _player1Color = _pickerColor;
+        }
+        else
+        {
+            _player2Color = _pickerColor;
+        }
+
+        await OnColorChange.InvokeAsync(_pickerColor);
+    }
+}
